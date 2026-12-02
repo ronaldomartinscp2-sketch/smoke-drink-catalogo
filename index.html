@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#147a43">
+<title>Smoke & Drink | Catálogo</title>
+<style>
+:root{--green:#147a43;--green2:#0e6335;--ink:#17231c;--muted:#66736b;--line:#e5ece7;--bg:#f5f8f6;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px 16px 18px;text-align:center}
+.brand{font-size:25px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--green)}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+main{max-width:960px;margin:0 auto;padding:18px 14px 120px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;color:var(--ink)}
+#search{flex:1;min-width:180px}#category{min-width:145px}
+.notice{background:#edf7f0;border:1px solid #d5eadb;color:#245d39;padding:11px 13px;border-radius:12px;font-size:13px;margin:0 0 16px}
+h2{font-size:18px;margin:18px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.product{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.photo{height:145px;background:#eef3ef;display:flex;align-items:center;justify-content:center;color:#8b9a90;font-size:13px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:12px;display:flex;flex-direction:column;gap:7px;flex:1}
+.category{font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.name{font-weight:700;font-size:15px;min-height:38px}
+.price{font-size:18px;font-weight:800}
+.stock{font-size:12px;color:var(--muted)}
+.add,.send,.checkout{border:0;background:var(--green);color:#fff;font-weight:700;border-radius:11px;padding:11px 13px;cursor:pointer}
+.add{margin-top:auto}.add:active,.send:active{background:var(--green2)}
+.empty{background:#fff;border:1px dashed #cbd8cf;border-radius:16px;padding:26px 16px;text-align:center;color:var(--muted)}
+.cart{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -5px 20px #102a1810;padding:12px max(14px,calc((100% - 930px)/2));z-index:5}
+.carttop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.carttitle{font-weight:800}.total{font-weight:800;color:var(--green);font-size:18px}
+.cartitems{max-height:145px;overflow:auto;margin:8px 0}
+.cartline{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f3f1;font-size:13px}
+.cartline .desc{flex:1}.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:27px;height:27px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:800}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.details input{min-width:0;width:100%;padding:10px}
+.details .wide{grid-column:1/-1}
+.send{width:100%;margin-top:9px;padding:13px}
+.small{font-size:11px;color:var(--muted);text-align:center;margin-top:7px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo{height:125px}.details{grid-template-columns:1fr}.details .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="brand">SMOKE <span>&</span> DRINK</div><p>Escolha seus produtos e envie seu pedido pelo WhatsApp</p></header>
+<main>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Buscar produto..." aria-label="Buscar produto">
+    <select id="category" aria-label="Filtrar categoria"><option value="">Todas as categorias</option></select>
+  </div>
+  <div class="notice">Os pedidos são enviados para confirmação. O envio do pedido não confirma disponibilidade nem conclui a compra.</div>
+  <h2>Nosso catálogo</h2>
+  <section id="products" class="grid"></section>
+</main>
+<section class="cart" aria-label="Carrinho">
+  <div class="carttop"><div class="carttitle">🛒 Seu carrinho (<span id="count">0</span>)</div><div class="total" id="total">R$ 0,00</div></div>
+  <div id="cartitems" class="cartitems"><div class="small">Adicione produtos para montar seu pedido.</div></div>
+  <div class="details">
+    <input id="customer" placeholder="Seu nome" autocomplete="name">
+    <input id="address" placeholder="Endereço (se for entrega)">
+    <input id="note" class="wide" placeholder="Observação (opcional)">
+  </div>
+  <button class="send" id="send">Enviar pedido pelo WhatsApp</button>
+  <div class="small">Você poderá revisar a mensagem antes de enviar.</div>
+</section>
+<script>
+/* DADOS DO CATÁLOGO:
+   Cadastre aqui somente produtos permitidos para divulgação pública.
+   Não publique dados internos, clientes, vendas ou estoque administrativo.
+   Preço deve ser número (ex.: 12.50); image pode ser o caminho de uma foto.
+*/
+const WHATSAPP_NUMBER = "5511982583705";
+const PRODUCTS = []; // Os produtos reais serão inseridos/exportados do PDV antes da divulgação.
+const money = n => Number(n || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let cart = {};
+const el = id => document.getElementById(id);
+function categories(){
+  const cats=[...new Set(PRODUCTS.map(p=>p.category).filter(Boolean))].sort();
+  el("category").innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>`<option>${escapeHtml(c)}</option>`).join("");
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+  const q=el("search").value.toLowerCase().trim(), cat=el("category").value;
+  const list=PRODUCTS.filter(p=>(!cat||p.category===cat)&&(!q||p.name.toLowerCase().includes(q))&&(p.active!==false)&&(p.stock===undefined||p.stock>0));
+  el("products").innerHTML=list.length?list.map(p=>`<article class="product">
+    <div class="photo">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">`:"Foto do produto"}</div>
+    <div class="info"><div class="category">${escapeHtml(p.category||"Produto")}</div><div class="name">${escapeHtml(p.name)}</div>
+    <div class="price">${money(p.price)}</div><div class="stock">${p.stock===undefined?"Consulte disponibilidade":`Disponível: ${p.stock}`}</div>
+    <button class="add" onclick="add(${Number(p.id)})">Adicionar</button></div></article>`).join(""):'<div class="empty" style="grid-column:1/-1"><strong>Catálogo em preparação</strong><br>Os produtos aparecerão aqui assim que forem publicados pela loja.</div>';
+  renderCart();
+}
+function add(id){const p=PRODUCTS.find(x=>Number(x.id)===id);if(!p)return;cart[id]=(cart[id]||0)+1;renderCart();}
+function change(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];renderCart();}
+function renderCart(){
+  const ids=Object.keys(cart),count=ids.reduce((s,id)=>s+cart[id],0),total=ids.reduce((s,id)=>{const p=PRODUCTS.find(x=>String(x.id)===id);return s+(p?p.price*cart[id]:0)},0);
+  el("count").textContent=count;el("total").textContent=money(total);
+  el("cartitems").innerHTML=ids.length?ids.map(id=>{const p=PRODUCTS.find(x=>String(x.id)===id);return p?`<div class="cartline"><div class="desc">${escapeHtml(p.name)}<br><b>${money(p.price*cart[id])}</b></div><div class="qty"><button onclick="change(${Number(id)},-1)">−</button><b>${cart[id]}</b><button onclick="change(${Number(id)},1)">+</button></div></div>`:""}).join(""):'<div class="small">Adicione produtos para montar seu pedido.</div>';
+}
+function sendOrder(){
+  const ids=Object.keys(cart);if(!ids.length){alert("Adicione pelo menos um produto ao carrinho.");return;}
+  const name=el("customer").value.trim();if(!name){alert("Informe seu nome para enviar o pedido.");el("customer").focus();return;}
+  const lines=ids.map(id=>{const p=PRODUCTS.find(x=>String(x.id)===id);return p?`• ${cart[id]}x ${p.name} — ${money(p.price*cart[id])}`:""}).filter(Boolean);
+  const total=ids.reduce((s,id)=>{const p=PRODUCTS.find(x=>String(x.id)===id);return s+(p?p.price*cart[id]:0)},0);
+  const msg=`Olá! Quero fazer um pedido pela catálogo Smoke & Drink.\n\nNome: ${name}\n${lines.join("\n")}\n\nTotal estimado: ${money(total)}\nEndereço: ${el("address").value.trim()||"Não informado"}\nObservação: ${el("note").value.trim()||"Nenhuma"}\n\nAguardo confirmação de disponibilidade e valor final.`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+}
+el("search").addEventListener("input",render);el("category").addEventListener("change",render);el("send").addEventListener("click",sendOrder);
+categories();render();
+</script>
+</body>
+</html>
